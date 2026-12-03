@@ -7,6 +7,7 @@ public final class WalletException extends RuntimeException {
 
     public enum Code {
         NOT_FOUND,           // no such account
+        UNAUTHORIZED,        // missing or wrong API key
         INVALID_AMOUNT,      // zero, negative, or would overflow
         SAME_ACCOUNT,        // transfer to itself
         INSUFFICIENT_FUNDS,  // transfer would take a balance below zero

@@ -27,7 +27,7 @@ class ConcurrencyTest {
         Wallet w = Wallet.inMemory();
         long[] ids = new long[ACCOUNTS];
         for (int i = 0; i < ACCOUNTS; i++) {
-            ids[i] = w.createAccount();
+            ids[i] = w.createAccount().id();
             w.deposit(ids[i], START_BALANCE);
         }
 

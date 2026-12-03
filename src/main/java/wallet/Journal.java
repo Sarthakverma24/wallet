@@ -7,19 +7,15 @@ import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Append-only log of every change, one line each, flushed to disk before the
- * change is applied in memory. On start-up the wallet replays it.
- *
- * Line formats:
- *   C <id>                          account created
- *   D <id> <amount> <key|->         deposit
- *   T <from> <to> <amount> <key|->  transfer
- *   R <key> <fingerprint>           transfer refused (only logged when it had a key)
+ * File handling for the wallet: an append-only journal of changes (one line
+ * each, fsynced before the change is applied in memory), and atomic writes
+ * for the snapshot. The wallet decides what the lines mean.
  */
 final class Journal implements Closeable {
 
@@ -58,24 +54,39 @@ final class Journal implements Closeable {
     }
 
     static Journal open(Path file) throws IOException {
-        Path parent = file.toAbsolutePath().getParent();
-        if (parent != null) {
-            Files.createDirectories(parent);
-        }
         return new Journal(FileChannel.open(file,
                 StandardOpenOption.CREATE, StandardOpenOption.WRITE, StandardOpenOption.APPEND));
     }
 
-    void append(String line) throws IOException {
-        ByteBuffer buf = ByteBuffer.wrap((line + "\n").getBytes(StandardCharsets.UTF_8));
-        while (buf.hasRemaining()) {
-            channel.write(buf);
+    /**
+     * Replaces target with the given lines so that a crash leaves either the
+     * old file or the new one, never half of each: write a temp file, fsync
+     * it, then rename it over the target.
+     */
+    static void writeAtomically(Path target, List<String> lines) throws IOException {
+        Path tmp = target.resolveSibling(target.getFileName() + ".tmp");
+        try (FileChannel c = FileChannel.open(tmp, StandardOpenOption.CREATE,
+                StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING)) {
+            write(c, String.join("\n", lines) + "\n");
+            c.force(true);
         }
+        Files.move(tmp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    void append(String line) throws IOException {
+        write(channel, line + "\n");
         channel.force(false); // on disk before we report success
     }
 
     @Override
     public void close() throws IOException {
         channel.close();
+    }
+
+    private static void write(FileChannel c, String text) throws IOException {
+        ByteBuffer buf = ByteBuffer.wrap(text.getBytes(StandardCharsets.UTF_8));
+        while (buf.hasRemaining()) {
+            c.write(buf);
+        }
     }
 }

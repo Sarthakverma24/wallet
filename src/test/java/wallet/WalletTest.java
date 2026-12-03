@@ -11,8 +11,8 @@ class WalletTest {
     @Test
     void transferThatWorks() throws Exception {
         Wallet w = Wallet.inMemory();
-        long a = w.createAccount();
-        long b = w.createAccount();
+        long a = w.createAccount().id();
+        long b = w.createAccount().id();
         w.deposit(a, 1_000);
 
         Wallet.Transfer t = w.transfer(a, b, 300);
@@ -26,8 +26,8 @@ class WalletTest {
     @Test
     void transferThatIsRefused() throws Exception {
         Wallet w = Wallet.inMemory();
-        long a = w.createAccount();
-        long b = w.createAccount();
+        long a = w.createAccount().id();
+        long b = w.createAccount().id();
         w.deposit(a, 100);
 
         WalletException e = assertThrows(WalletException.class, () -> w.transfer(a, b, 101));
@@ -40,8 +40,8 @@ class WalletTest {
     @Test
     void transferOfExactBalanceLeavesZero() throws Exception {
         Wallet w = Wallet.inMemory();
-        long a = w.createAccount();
-        long b = w.createAccount();
+        long a = w.createAccount().id();
+        long b = w.createAccount().id();
         w.deposit(a, 500);
 
         w.transfer(a, b, 500);
@@ -53,8 +53,8 @@ class WalletTest {
     @Test
     void rejectsZeroAndNegativeAmounts() throws Exception {
         Wallet w = Wallet.inMemory();
-        long a = w.createAccount();
-        long b = w.createAccount();
+        long a = w.createAccount().id();
+        long b = w.createAccount().id();
         w.deposit(a, 100);
 
         assertEquals(WalletException.Code.INVALID_AMOUNT,
@@ -67,7 +67,7 @@ class WalletTest {
     @Test
     void rejectsUnknownAndSameAccount() throws Exception {
         Wallet w = Wallet.inMemory();
-        long a = w.createAccount();
+        long a = w.createAccount().id();
         w.deposit(a, 100);
 
         assertEquals(WalletException.Code.NOT_FOUND,
@@ -80,7 +80,7 @@ class WalletTest {
     @Test
     void rejectsDepositThatWouldOverflow() throws Exception {
         Wallet w = Wallet.inMemory();
-        long a = w.createAccount();
+        long a = w.createAccount().id();
         w.deposit(a, Long.MAX_VALUE);
 
         assertEquals(WalletException.Code.INVALID_AMOUNT,
