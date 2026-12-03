@@ -66,4 +66,4 @@ Smaller follow-ups: give idempotency keys an expiry (right now they're kept fore
 
 ## How this was built
 
-Built with an AI coding assistant (Claude). I gave it the brief, reviewed the design and the code, and ran the checks above.
+Built with an AI coding assistant (Codex). I gave it the brief, reviewed the design and the code, and ran the checks above.
