@@ -30,7 +30,16 @@ curl localhost:8080/accounts/1 -H "Authorization: Bearer $KEY"              # {"
 curl localhost:8080/accounts/1/transactions -H "Authorization: Bearer $KEY"
 ```
 
-(On Windows, run these in Git Bash. In PowerShell, `curl` is a different command, so use `Invoke-RestMethod`, for example `Invoke-RestMethod -Method Post http://localhost:8080/accounts`.)
+On Windows, run these in Git Bash. In PowerShell, `curl` is a different command, so use `Invoke-RestMethod`:
+
+```powershell
+$a = Invoke-RestMethod -Method Post http://localhost:8080/accounts
+$b = Invoke-RestMethod -Method Post http://localhost:8080/accounts
+$h = @{Authorization = "Bearer $($a.apiKey)"}
+Invoke-RestMethod -Method Post http://localhost:8080/accounts/1/deposits -Headers $h -Body '{"amount": 10000}'
+Invoke-RestMethod -Method Post http://localhost:8080/transfers -Headers $h -Body '{"from": 1, "to": 2, "amount": 2500}'
+Invoke-RestMethod http://localhost:8080/accounts/1/transactions -Headers $h
+```
 
 | Endpoint | Auth | Success | Errors |
 |---|---|---|---|
@@ -86,4 +95,4 @@ Deposits and transfers take an optional `Idempotency-Key` header. An unknown acc
 
 ## How this was built
 
-Built with an AI coding assistant (Codex). I gave it the brief, reviewed the design and the code, and ran the checks above.
+Built with Claude (an AI assistant) instead of Codex. I gave it the brief, made the design calls (Java, a journal file instead of SQLite, which production fixes to add), reviewed the code, and ran every test and check above on my machine.
